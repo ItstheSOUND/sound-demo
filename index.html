@@ -3126,7 +3126,7 @@ async function viewTransparency(v){
     const named=["gross_subscription_revenue","revenue_reversals","revenue_offsets","net_subscription_revenue","pro_royalty_deduction",
       "total_operating_costs","launch_fund_payment","operating_costs_charged","operating_cost_reserve","artist_pool",
       "sleeper_tiers_paid","unattributed_revenue_distributed","directed_fractions_distributed",
-      "sleeper_tier_one_paid","sleeper_tier_two_paid"].map(money_)
+      "sleeper_tier_one_paid","sleeper_tier_two_paid","unattributed_carried"].map(money_)
       .concat([["base_per_stream_rate",(r.rates||{}).base_per_stream_rate,figure]])
       // counts follow the same rule: an absent count and a zero count are different statements
       .concat(["reversals_refunds","reversals_disputes","offsets_count"].map(k=>count_(k,rev[k])))
