@@ -3138,7 +3138,9 @@ async function viewTransparency(v){
       .concat([["cap_basis_statement",rev.cap_basis_statement,v=>typeof v==="string"&&v.length>0]])
       .concat(["qualifying","trials_started","trials_converted","trials_ended_unpaid","trials_open","trial_paid",
                "trial_unpaid","trial_open"].map(k=>count_("streams."+k,(r.streams||{})[k])))
-      .concat([count_("artists_paid",r.artists_paid)]);
+      .concat([count_("artists_paid",r.artists_paid)])
+      // each cost prints the report's public label for its category, never its code
+      .concat((r.operating_costs||[]).map((c,i)=>["operating_costs["+i+"].label",c.label,v=>typeof v==="string"&&v.length>0]));
     // Absent and malformed are different faults, so the refusal says which (QA, 2026-09-24).
     const missing=named.filter(([k,v])=>v==null).map(([k])=>k);
     const malformed=named.filter(([k,v,ok])=>v!=null&&!ok(v)).map(([k])=>k);
@@ -3188,7 +3190,7 @@ async function viewTransparency(v){
     // Why revenue is not the count times the price: the basis, from the payload, under the revenue line.
     const pr=r.pricing||null;
     const basis=(pr&&r.subscribers&&Number(rev.gross_subscription_revenue)>0)?`<div style="color:var(--mute);font-size:.85em;padding:0 6px 10px">Revenue is not ${Number(r.subscribers).toLocaleString(FMT)} times $${Number(pr.list_price).toFixed(2)}. It is what those subscribers actually pay, founding members at the founding rate and subscribers in countries with an accessible regional price included, which averages $${(Number(rev.gross_subscription_revenue)/Number(r.subscribers)).toFixed(2)} a month.</div>`:"";
-    const costs=(r.operating_costs||[]).map(c=>`<div class="lrow"><span>&nbsp;&nbsp;${esc(c.category)} — ${esc(c.description||"")}</span><span>${money(c.amount)}</span></div>`).join("");
+    const costs=(r.operating_costs||[]).map(c=>`<div class="lrow"><span>&nbsp;&nbsp;${esc(c.label)} — ${esc(c.description||"")}</span><span>${money(c.amount)}</span></div>`).join("");
     const illustrative=r.nature==="illustrative";
     const li=illustrative?(r.listening||null):null;
     // the launch cap's note: the report's own sentence, so the page and the report name one base
