@@ -3128,6 +3128,8 @@ async function viewTransparency(v){
       "sleeper_tiers_paid","unattributed_revenue_distributed","directed_fractions_distributed",
       "sleeper_tier_one_paid","sleeper_tier_two_paid","unattributed_carried"].map(money_)
       .concat([["base_per_stream_rate",(r.rates||{}).base_per_stream_rate,figure]])
+      // the songwriters' rate is the report's own, the statutory one, never derived from the cents
+      .concat([["pro_percent",rev.pro_percent,figure]])
       // counts follow the same rule: an absent count and a zero count are different statements
       .concat(["reversals_refunds","reversals_disputes","offsets_count"].map(k=>count_(k,rev[k])))
       // the revenue line's label is the report's own words for its base, printed and never spelled here
@@ -3154,7 +3156,7 @@ async function viewTransparency(v){
     const passKeys=Array.isArray(rev.cap_pass_through_categories)?rev.cap_pass_through_categories:null;
     if(!passKeys) console.error("transparency: the report has no revenue.cap_pass_through_categories, so the share under the cap is not computed");
     const passThrough=passKeys?(r.operating_costs||[]).filter(c=>passKeys.includes(c.category)).reduce((a,c)=>a+Number(c.amount||0),0):null;
-    // the songwriters' share and the cap read net revenue, the row the report's net_label names
+    // the cap's shares read net revenue, the row the report's net_label names
     const net=Number(rev.net_subscription_revenue);
     const otherShare=(passKeys&&net>0)?(Number(rev.total_operating_costs||0)-passThrough)/net*100:null;
     const capPct=(Number(rev.launch_cost_cap||0)*100).toFixed(0);
@@ -3164,7 +3166,7 @@ async function viewTransparency(v){
       ["Refunds and lost disputes, returned to subscribers ("+rev.reversals_refunds.toLocaleString(FMT)+" refunds, "+rev.reversals_disputes.toLocaleString(FMT)+" disputes; off revenue before anything is shared)", "− "+money(rev.revenue_reversals)],
       ...(Number(rev.revenue_offsets)>0?[["Earlier refunds restored ("+rev.offsets_count.toLocaleString(FMT)+" release"+(rev.offsets_count===1?"":"s")+"; an earlier month took off a refund for months not yet counted, now dropped instead; no new money)", "+ "+money(rev.revenue_offsets)]]:[]),
       [esc(rev.net_label), money(rev.net_subscription_revenue)],
-      ["PRO / publishing ("+(net>0?(Number(rev.pro_royalty_deduction)/net*100).toFixed(2).replace(/\.?0+$/,""):"")+"% of it)", "− "+money(rev.pro_royalty_deduction)],
+      ["PRO / publishing ("+esc(rev.pro_percent)+"% of it)", "− "+money(rev.pro_royalty_deduction)],
       ["Operating costs this month (itemized below)", money(rev.total_operating_costs)],
       ["Paid by the launch fund (a memo line, never in the pool)", money(rev.launch_fund_payment)],
       ["Charged to subscribers ("+chargedPct+"% of "+esc(rev.net_label.charAt(0).toLowerCase()+rev.net_label.slice(1))+" in all"+(otherShare!=null?"; the costs under the cap's "+capPct+"% line were "+otherShare.toFixed(1)+"%, so the cap "+(Number(rev.launch_fund_payment)>0?"bound and the launch fund paid the rest":"did not bind")+" this month":"; this report does not name its pass-through lines, so the share under the cap is not stated")+")", "− "+money(rev.operating_costs_charged)],
