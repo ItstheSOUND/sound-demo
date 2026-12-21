@@ -3163,6 +3163,10 @@ async function viewTransparency(v){
       $("#tr").innerHTML=`<div class="note">This report ${said}, so its ledger isn't shown. A cost prints the words the report prints for it, and a code isn't those words.</div>`;
       return;
     }
+    const illustrative=r.nature==="illustrative";
+    // Article IV has every report state three cost lines, so a real month prints all three. The
+    // illustrative month, its fund having paid none of the costs, prints one, which takes them off.
+    const oneCostLine=illustrative&&Number(rev.launch_fund_payment)===0;
     // every figure and phrase below is the report's own; the page divides nothing
     const rows=[
       ["Subscription revenue", money(rev.gross_subscription_revenue)],
@@ -3170,9 +3174,10 @@ async function viewTransparency(v){
       ...(Number(rev.revenue_offsets)>0?[["Earlier refunds restored ("+esc(rev.offsets_counted)+"; an earlier month took off a refund for months not yet counted, now dropped instead; no new money)", "+ "+money(rev.revenue_offsets)]]:[]),
       [esc(rev.net_label), money(rev.net_subscription_revenue)],
       ["PRO / publishing ("+esc(rev.pro_percent)+"% of it)", "− "+money(rev.pro_royalty_deduction)],
-      ["Operating costs this month (itemized below)", money(rev.total_operating_costs)],
-      ["Paid by the launch fund (a memo line, never in the pool)", money(rev.launch_fund_payment)],
-      ["Charged to subscribers ("+esc(rev.charged_percent_text)+")", "− "+money(rev.operating_costs_charged)],
+      ["Operating costs this month (itemized below)", (oneCostLine?"− ":"")+money(rev.total_operating_costs)],
+      ...(oneCostLine?[]:[
+        ["Paid by the launch fund (a memo line, never in the pool)", money(rev.launch_fund_payment)],
+        ["Charged to subscribers ("+esc(rev.charged_percent_text)+")", "− "+money(rev.operating_costs_charged)]]),
       ["Reserve (one-time buffer)", "− "+money(rev.operating_cost_reserve)],
       ["Artist Pool", money(rev.artist_pool), true],
       // The sleeper tiers' total, its two partitions and the carry; each label and
@@ -3193,7 +3198,6 @@ async function viewTransparency(v){
     // the paying subscribers, the count the average divides by, and no sentence without them
     const basis=(pr&&rev.average_fee!==null)?`<div style="color:var(--mute);font-size:.85em;padding:0 6px 10px">Revenue is not ${r.rates.effective_subscribers.toLocaleString(FMT)} times $${Number(pr.list_price).toFixed(2)}. It is what those subscribers actually pay, founding members at the founding rate and subscribers in countries with an accessible regional price included, which averages $${esc(rev.average_fee)} a month.</div>`:"";
     const costs=(r.operating_costs||[]).map(c=>`<div class="lrow"><span>&nbsp;&nbsp;${esc(COST_LABELS[c.category])} — ${esc(c.description||"")}</span><span>${money(c.amount)}</span></div>`).join("");
-    const illustrative=r.nature==="illustrative";
     const li=illustrative?(r.listening||null):null;
     // the launch cap's note: the report's own sentence, so the page and the report name one base
     const capNote=`<div class="note">${esc(rev.cap_basis_statement)}</div>`
